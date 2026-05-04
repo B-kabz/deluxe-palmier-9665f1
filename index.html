@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Frontier of Knowledge Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --blue: #0b2d6e;
+  --blue-mid: #1a4494;
+  --accent: #f59e0b;
+  --accent2: #10b981;
+  --light: #f0f4ff;
+  --white: #ffffff;
+  --dark: #0a1628;
+  --slate: #64748b;
+  --text: #1e293b;
+  --border: rgba(11,45,110,0.12);
+  --card: #ffffff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;}
+
+/* ══ ADMIN EDIT MODE ══ */
+.edit-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:var(--dark);color:var(--white);
+  padding:0.75rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:0.85rem;gap:1rem;flex-wrap:wrap;
+  border-top:3px solid var(--accent);
+  transform:translateY(100%);transition:transform 0.4s ease;
+}
+.edit-bar.active{transform:translateY(0);}
+.edit-bar-left{display:flex;align-items:center;gap:0.75rem;}
+.edit-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.edit-btn{
+  background:var(--accent);color:var(--dark);
+  border:none;padding:0.45rem 1.1rem;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:0.8rem;
+  cursor:pointer;border-radius:4px;transition:all 0.2s;
+}
+.edit-btn:hover{background:#fbbf24;}
+.edit-btn.danger{background:#ef4444;color:#fff;}
+.edit-btn.success{background:var(--accent2);color:#fff;}
+
+/* Admin login overlay */
+.admin-overlay{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(10,22,40,0.97);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+}
+.admin-overlay.show{opacity:1;pointer-events:all;}
+.admin-box{
+  background:var(--white);padding:2.5rem;width:360px;max-width:90vw;
+  border-top:4px solid var(--accent);
+}
+.admin-box h2{font-family:'Syne',sans-serif;font-size:1.4rem;margin-bottom:0.5rem;color:var(--blue);}
+.admin-box p{font-size:0.85rem;color:var(--slate);margin-bottom:1.5rem;}
+.admin-box input{
+  width:100%;padding:0.75rem 1rem;border:1px solid var(--border);
+  font-family:'Outfit',sans-serif;font-size:0.9rem;margin-bottom:1rem;
+  outline:none;
+}
+.admin-box input:focus{border-color:var(--blue);}
+.admin-box button{
+  width:100%;background:var(--blue);color:#fff;border:none;
+  padding:0.85rem;font-family:'Outfit',sans-serif;
+  font-weight:600;font-size:0.95rem;cursor:pointer;
+}
+.admin-box button:hover{background:var(--blue-mid);}
+.admin-error{color:#ef4444;font-size:0.8rem;margin-top:-0.5rem;margin-bottom:0.75rem;display:none;}
+
+/* Editable highlight */
+body.edit-mode [contenteditable]{
+  outline:2px dashed rgba(245,158,11,0.5);
+  border-radius:2px;cursor:text;
+  min-width:20px;min-height:1em;
+  transition:outline 0.2s;
+}
+body.edit-mode [contenteditable]:hover{outline:2px solid var(--accent);background:rgba(245,158,11,0.05);}
+body.edit-mode [contenteditable]:focus{outline:2px solid var(--accent);background:rgba(245,158,11,0.08);}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 5%;
+  animation:fadeDown 0.6s ease both;
+}
+.nav-brand{display:flex;align-items:center;gap:0.75rem;text-decoration:none;}
+.nav-logo-icon{
+  width:42px;height:42px;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:#fff;font-weight:800;font-family:'Syne',sans-serif;
+}
+.nav-brand-text{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--blue);line-height:1.2;}
+.nav-brand-text span{display:block;font-size:0.7rem;font-weight:400;color:var(--slate);letter-spacing:0.08em;text-transform:uppercase;}
+.nav-links{display:flex;gap:0.25rem;list-style:none;}
+.nav-links a{
+  color:var(--text);text-decoration:none;font-size:0.88rem;font-weight:500;
+  padding:0.5rem 0.9rem;border-radius:4px;transition:all 0.2s;
+}
+.nav-links a:hover,.nav-links a.active{background:var(--light);color:var(--blue);}
+.nav-right{display:flex;align-items:center;gap:0.75rem;}
+.nav-enrol{
+  background:var(--blue);color:#fff;border:none;
+  padding:0.6rem 1.4rem;font-family:'Outfit',sans-serif;
+  font-weight:600;font-size:0.85rem;cursor:pointer;
+  border-radius:4px;transition:all 0.2s;text-decoration:none;
+  display:inline-block;
+}
+.nav-enrol:hover{background:var(--blue-mid);transform:translateY(-1px);}
+.admin-login-btn{
+  background:transparent;border:1px solid var(--border);
+  color:var(--slate);padding:0.5rem 1rem;
+  font-family:'Outfit',sans-serif;font-size:0.8rem;
+  cursor:pointer;border-radius:4px;transition:all 0.2s;
+}
+.admin-login-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Mobile nav */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:24px;height:2px;background:var(--blue);transition:all 0.3s;}
+.mobile-menu{
+  display:none;position:fixed;top:70px;left:0;right:0;
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:1rem 5%;z-index:499;
+  flex-direction:column;gap:0.25rem;
+}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text);text-decoration:none;padding:0.75rem 1rem;font-weight:500;border-radius:4px;}
+.mobile-menu a:hover{background:var(--light);color:var(--blue);}
+
+/* ══ PAGES ══ */
+.page{display:none;padding-top:70px;}
+.page.active{display:block;}
+
+/* ══ PAGE 1: HOME ══ */
+.hero{
+  min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(135deg,var(--blue) 0%,#0d3a8a 50%,#1a5fb4 100%);
+  position:relative;overflow:hidden;padding:5rem 5% 4rem;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero::after{
+  content:'';position:absolute;right:-200px;top:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,0.15) 0%,transparent 70%);
+}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.4);
+  color:var(--accent);padding:0.4rem 1rem;
+  font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  margin-bottom:1.5rem;border-radius:100px;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.4rem,4.5vw,3.6rem);
+  font-weight:800;color:#fff;line-height:1.1;
+  animation:fadeUp 0.6s 0.35s ease both;
+}
+.hero h1 em{color:var(--accent);font-style:normal;}
+.hero-sub{
+  color:rgba(255,255,255,0.75);font-size:1.05rem;line-height:1.75;
+  margin:1.5rem 0 2.5rem;
+  animation:fadeUp 0.6s 0.5s ease both;
+}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp 0.6s 0.65s ease both;}
+.btn-accent{
+  background:var(--accent);color:var(--dark);border:none;
+  padding:0.9rem 2rem;font-family:'Outfit',sans-serif;
+  font-weight:700;font-size:0.9rem;cursor:pointer;
+  border-radius:4px;transition:all 0.3s;text-decoration:none;display:inline-block;
+}
+.btn-accent:hover{background:#fbbf24;transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,158,11,0.4);}
+.btn-white-outline{
+  background:transparent;color:#fff;
+  border:2px solid rgba(255,255,255,0.4);
+  padding:0.9rem 2rem;font-family:'Outfit',sans-serif;
+  font-weight:500;font-size:0.9rem;cursor:pointer;
+  border-radius:4px;transition:all 0.3s;
+}
+.btn-white-outline:hover{border-color:#fff;background:rgba(255,255,255,0.08);}
+.hero-trust{
+  display:flex;gap:2rem;margin-top:2.5rem;
+  animation:fadeUp 0.6s 0.8s ease both;
+}
+.trust-item{display:flex;flex-direction:column;}
+.trust-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent);}
+.trust-label{font-size:0.78rem;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.06em;}
+
+/* Hero cards */
+.hero-cards{display:flex;flex-direction:column;gap:1rem;animation:fadeUp 0.6s 0.4s ease both;}
+.hero-card{
+  background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.15);
+  padding:1.25rem 1.5rem;border-radius:8px;
+  display:flex;align-items:center;gap:1rem;
+  transition:background 0.3s;
+}
+.hero-card:hover{background:rgba(255,255,255,0.15);}
+.hero-card-icon{font-size:1.8rem;}
+.hero-card h4{color:#fff;font-size:0.95rem;font-weight:600;margin-bottom:0.2rem;}
+.hero-card p{color:rgba(255,255,255,0.6);font-size:0.8rem;}
+
+/* ══ SECTION SHARED ══ */
+.section{padding:5rem 5%;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-label{font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:0.5rem;}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:800;color:var(--blue);line-height:1.2;margin-bottom:0.75rem;}
+.section-sub{color:var(--slate);font-size:1rem;line-height:1.75;max-width:580px;}
+.section-hdr{margin-bottom:3rem;}
+.section-hdr.center{text-align:center;display:flex;flex-direction:column;align-items:center;}
+.divider{width:60px;height:4px;background:var(--accent);margin:1rem 0;border-radius:2px;}
+.divider.center{margin:1rem auto;}
+
+/* Features strip */
+.features-strip{background:var(--light);padding:3rem 5%;}
+.features-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.feat-box{text-align:center;padding:1.5rem;}
+.feat-icon{font-size:2.2rem;margin-bottom:0.75rem;}
+.feat-box h4{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--blue);margin-bottom:0.4rem;}
+.feat-box p{font-size:0.83rem;color:var(--slate);line-height:1.6;}
+
+/* ══ PAGE 2: COURSES ══ */
+.courses-filter{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.filter-btn{
+  background:transparent;border:1px solid var(--border);color:var(--slate);
+  padding:0.5rem 1.2rem;font-family:'Outfit',sans-serif;font-size:0.85rem;
+  cursor:pointer;border-radius:100px;transition:all 0.2s;
+}
+.filter-btn.active,.filter-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+.courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.course-card{
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  transition:transform 0.3s,box-shadow 0.3s;background:var(--card);
+}
+.course-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(11,45,110,0.12);}
+.course-thumb{
+  height:160px;display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;position:relative;
+}
+.course-thumb.it{background:linear-gradient(135deg,#0b2d6e,#1a4494);}
+.course-thumb.sales{background:linear-gradient(135deg,#065f46,#10b981);}
+.course-thumb.health{background:linear-gradient(135deg,#7c1d6f,#ec4899);}
+.course-thumb.construction{background:linear-gradient(135deg,#92400e,#f59e0b);}
+.course-thumb.language{background:linear-gradient(135deg,#1e1b4b,#6366f1);}
+.course-body{padding:1.5rem;}
+.course-cat{
+  font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--blue-mid);margin-bottom:0.5rem;
+}
+.course-card h3{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--blue);margin-bottom:0.5rem;}
+.course-card p{font-size:0.83rem;color:var(--slate);line-height:1.6;margin-bottom:1rem;}
+.course-meta{display:flex;gap:1rem;margin-bottom:1.25rem;}
+.course-meta span{font-size:0.78rem;color:var(--slate);display:flex;align-items:center;gap:0.3rem;}
+.course-footer{display:flex;align-items:center;justify-content:space-between;padding-top:1rem;border-top:1px solid var(--border);}
+.course-price{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--blue);}
+.course-price small{font-size:0.7rem;font-weight:400;color:var(--slate);display:block;}
+.enrol-btn{
+  background:var(--blue);color:#fff;border:none;
+  padding:0.5rem 1.1rem;font-family:'Outfit',sans-serif;
+  font-weight:600;font-size:0.8rem;cursor:pointer;border-radius:4px;
+  transition:all 0.2s;
+}
+.enrol-btn:hover{background:var(--blue-mid);}
+
+/* ══ PAGE 3: PRICING ══ */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
+.pricing-card{
+  border:2px solid var(--border);border-radius:12px;padding:2.5rem 2rem;
+  text-align:center;position:relative;transition:all 0.3s;background:var(--card);
+}
+.pricing-card:hover{border-color:var(--blue);box-shadow:0 16px 40px rgba(11,45,110,0.12);}
+.pricing-card.featured{background:var(--blue);color:#fff;border-color:var(--blue);}
+.pricing-badge{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:var(--dark);
+  font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  padding:0.3rem 1rem;border-radius:100px;
+}
+.pricing-type{font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--slate);margin-bottom:0.75rem;}
+.pricing-card.featured .pricing-type{color:rgba(255,255,255,0.6);}
+.pricing-price{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--blue);line-height:1;}
+.pricing-card.featured .pricing-price{color:var(--accent);}
+.pricing-price sup{font-size:1.2rem;vertical-align:top;margin-top:0.5rem;}
+.pricing-duration{font-size:0.85rem;color:var(--slate);margin:0.5rem 0 1.5rem;}
+.pricing-card.featured .pricing-duration{color:rgba(255,255,255,0.6);}
+.pricing-features{list-style:none;text-align:left;margin-bottom:2rem;display:flex;flex-direction:column;gap:0.75rem;}
+.pricing-features li{font-size:0.88rem;display:flex;align-items:center;gap:0.6rem;color:var(--text);}
+.pricing-card.featured .pricing-features li{color:rgba(255,255,255,0.85);}
+.pricing-features li::before{content:'✓';color:var(--accent2);font-weight:700;flex-shrink:0;}
+.pricing-card.featured .pricing-features li::before{color:var(--accent);}
+.pricing-cta{
+  width:100%;background:var(--blue);color:#fff;border:none;
+  padding:0.9rem;font-family:'Outfit',sans-serif;font-weight:600;
+  font-size:0.9rem;cursor:pointer;border-radius:6px;transition:all 0.2s;
+}
+.pricing-card.featured .pricing-cta{background:var(--accent);color:var(--dark);}
+.pricing-cta:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* ══ PAGE 4: HOW IT WORKS ══ */
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.steps{display:flex;flex-direction:column;gap:1.5rem;}
+.step{display:flex;gap:1.25rem;align-items:flex-start;}
+.step-num{
+  width:44px;height:44px;background:var(--blue);color:#fff;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;flex-shrink:0;
+}
+.step-content h4{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--blue);margin-bottom:0.3rem;}
+.step-content p{font-size:0.87rem;color:var(--slate);line-height:1.65;}
+.how-visual{
+  background:linear-gradient(135deg,var(--blue),var(--blue-mid));
+  border-radius:12px;padding:3rem;color:#fff;
+}
+.how-visual h3{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:2rem;}
+.platform-features{display:flex;flex-direction:column;gap:1.25rem;}
+.pf-row{
+  display:flex;gap:1rem;align-items:center;
+  background:rgba(255,255,255,0.08);border-radius:8px;padding:1rem 1.25rem;
+}
+.pf-row:hover{background:rgba(255,255,255,0.12);}
+.pf-icon{font-size:1.5rem;}
+.pf-text h5{font-size:0.9rem;font-weight:600;margin-bottom:0.15rem;}
+.pf-text p{font-size:0.78rem;color:rgba(255,255,255,0.65);}
+
+/* ══ PAGE 5: ABOUT ══ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.about-visual{
+  background:var(--light);border-radius:12px;padding:3rem;
+  display:flex;flex-direction:column;gap:1.25rem;
+}
+.about-stat{
+  background:#fff;border:1px solid var(--border);border-radius:8px;
+  padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;
+  transition:border-color 0.3s;
+}
+.about-stat:hover{border-color:var(--blue);}
+.about-stat-icon{font-size:2rem;}
+.about-stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--blue);line-height:1;}
+.about-stat-label{font-size:0.78rem;color:var(--slate);text-transform:uppercase;letter-spacing:0.06em;}
+.values{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem;}
+.value-row{display:flex;gap:0.75rem;align-items:flex-start;}
+.value-icon{font-size:1.3rem;margin-top:0.1rem;}
+.value-row h5{font-weight:600;font-size:0.9rem;color:var(--blue);margin-bottom:0.2rem;}
+.value-row p{font-size:0.83rem;color:var(--slate);line-height:1.6;}
+
+/* ══ PAGE 6: CONTACT ══ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;}
+.contact-info{display:flex;flex-direction:column;gap:1.5rem;}
+.contact-box{
+  display:flex;gap:1rem;align-items:flex-start;
+  padding:1.5rem;border:1px solid var(--border);border-radius:8px;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.contact-box:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(11,45,110,0.08);}
+.contact-icon{font-size:1.8rem;flex-shrink:0;}
+.contact-box h4{font-weight:600;font-size:0.95rem;color:var(--blue);margin-bottom:0.3rem;}
+.contact-box p,.contact-box a{font-size:0.88rem;color:var(--slate);line-height:1.7;text-decoration:none;}
+.contact-box a:hover{color:var(--blue);}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:#25d366;color:#fff;text-decoration:none;
+  padding:0.6rem 1.2rem;border-radius:4px;font-weight:600;font-size:0.85rem;
+  margin-top:0.5rem;transition:all 0.2s;
+}
+.wa-btn:hover{background:#128c7e;transform:translateY(-1px);}
+.contact-form-wrap{background:var(--light);border-radius:12px;padding:2.5rem;}
+.contact-form-wrap h3{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--blue);margin-bottom:1.5rem;}
+.form-group{margin-bottom:1.25rem;}
+.form-group label{display:block;font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:0.75rem 1rem;border:1px solid var(--border);
+  font-family:'Outfit',sans-serif;font-size:0.9rem;
+  border-radius:4px;outline:none;background:#fff;transition:border-color 0.2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);}
+.form-group textarea{height:110px;resize:vertical;}
+.form-submit{
+  width:100%;background:var(--blue);color:#fff;border:none;
+  padding:0.9rem;font-family:'Outfit',sans-serif;font-weight:600;
+  font-size:0.95rem;cursor:pointer;border-radius:4px;transition:all 0.2s;
+}
+.form-submit:hover{background:var(--blue-mid);}
+.form-success{display:none;background:#d1fae5;border:1px solid #10b981;border-radius:6px;padding:1rem;color:#065f46;font-size:0.88rem;margin-top:1rem;text-align:center;}
+
+/* ══ PAGE 7: ENROL ══ */
+.enrol-wrap{max-width:640px;margin:0 auto;}
+.enrol-hdr{text-align:center;margin-bottom:3rem;}
+.enrol-form-card{background:var(--light);border-radius:12px;padding:2.5rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.enrol-terms{font-size:0.8rem;color:var(--slate);text-align:center;margin-top:1rem;line-height:1.6;}
+.enrol-terms a{color:var(--blue);}
+
+/* ══ CTA STRIP ══ */
+.cta-strip{
+  background:linear-gradient(135deg,var(--blue),var(--blue-mid));
+  padding:5rem 5%;text-align:center;
+}
+.cta-strip h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,3.5vw,2.8rem);font-weight:800;color:#fff;margin-bottom:0.75rem;}
+.cta-strip p{color:rgba(255,255,255,0.7);font-size:1rem;margin-bottom:2rem;}
+
+/* ══ FOOTER ══ */
+footer{background:var(--dark);padding:4rem 5% 2rem;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;max-width:1200px;margin:0 auto;padding-bottom:3rem;border-bottom:1px solid rgba(255,255,255,0.08);}
+.footer-brand p{color:rgba(255,255,255,0.5);font-size:0.85rem;line-height:1.75;margin-top:0.75rem;}
+.footer-col h5{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--accent);margin-bottom:1.25rem;}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.6rem;}
+.footer-col ul li a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+.footer-col ul li a:hover{color:#fff;}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;max-width:1200px;margin:0 auto;}
+.footer-bottom p{color:rgba(255,255,255,0.35);font-size:0.8rem;}
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:960px){
+  .hero-inner,.how-grid,.about-grid,.contact-grid{grid-template-columns:1fr;}
+  .courses-grid,.pricing-grid{grid-template-columns:1fr 1fr;}
+  .features-inner{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .nav-links,.admin-login-btn{display:none;}
+  .hamburger{display:flex;}
+  .form-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .courses-grid,.pricing-grid,.features-inner{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-trust{flex-wrap:wrap;gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ ADMIN LOGIN OVERLAY ══ -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-box">
+    <h2>🔐 Admin Access</h2>
+    <p>Enter your admin password to edit the website content.</p>
+    <input type="password" id="adminPassword" placeholder="Enter password" />
+    <p class="admin-error" id="adminError">Incorrect password. Try again.</p>
+    <button onclick="checkAdmin()">Login to Edit</button>
+  </div>
+</div>
+
+<!-- ══ EDIT BAR ══ -->
+<div class="edit-bar" id="editBar">
+  <div class="edit-bar-left">
+    <div class="edit-dot"></div>
+    <span><strong>Edit Mode Active</strong> — Click any text on the page to edit it</span>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <button class="edit-btn success" onclick="saveChanges()">💾 Save Changes</button>
+    <button class="edit-btn danger" onclick="exitEditMode()">✕ Exit Edit Mode</button>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">
+    <div class="nav-logo-icon">FK</div>
+    <div class="nav-brand-text">
+      Frontier of Knowledge
+      <span>Learning Center</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Home</a></li>
+    <li><a href="#" onclick="showPage('courses',this)">Courses</a></li>
+    <li><a href="#" onclick="showPage('pricing',this)">Pricing</a></li>
+    <li><a href="#" onclick="showPage('how',this)">How It Works</a></li>
+    <li><a href="#" onclick="showPage('about',this)">About</a></li>
+    <li><a href="#" onclick="showPage('contact',this)">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="admin-login-btn" onclick="document.getElementById('adminOverlay').classList.add('show')">⚙ Edit Site</button>
+    <a href="#" class="nav-enrol" onclick="showPage('enrol')">Enrol Now</a>
+  </div>
+  <div class="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="showPage('home');toggleMobile()">🏠 Home</a>
+  <a href="#" onclick="showPage('courses');toggleMobile()">📚 Courses</a>
+  <a href="#" onclick="showPage('pricing');toggleMobile()">💰 Pricing</a>
+  <a href="#" onclick="showPage('how');toggleMobile()">⚙ How It Works</a>
+  <a href="#" onclick="showPage('about');toggleMobile()">🏫 About Us</a>
+  <a href="#" onclick="showPage('contact');toggleMobile()">📞 Contact</a>
+  <a href="#" onclick="showPage('enrol');toggleMobile()">✍ Enrol Now</a>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 1: HOME                          -->
+<!-- ══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">🌍 Online Learning · Zambia & Beyond</div>
+        <h1>Transform Your Future <em>With New Skills.</em></h1>
+        <p class="hero-sub" contenteditable="false">Join our online courses and start achieving your goals. Professional certification programmes in IT, Sales, Health & Safety, Engineering, and Languages — all from the comfort of your home.</p>
+        <div class="hero-actions">
+          <button class="btn-accent" onclick="showPage('courses')">Browse Courses</button>
+          <button class="btn-white-outline" onclick="showPage('enrol')">Enrol Today</button>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item">
+            <span class="trust-num" contenteditable="false">500+</span>
+            <span class="trust-label">Students Enrolled</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num" contenteditable="false">5</span>
+            <span class="trust-label">Course Categories</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num" contenteditable="false">3</span>
+            <span class="trust-label">Certification Levels</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <div class="hero-card">
+          <div class="hero-card-icon">🎥</div>
+          <div>
+            <h4>On-Demand Video Lessons</h4>
+            <p>Learn at your own pace, anytime, anywhere</p>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-icon">📡</div>
+          <div>
+            <h4>Live Interactive Lessons</h4>
+            <p>Real-time sessions with expert instructors</p>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-icon">🎓</div>
+          <div>
+            <h4>Certificate of Completion</h4>
+            <p>Earn a recognised certificate for every course</p>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-icon">💬</div>
+          <div>
+            <h4>Discussion Forums</h4>
+            <p>Connect and collaborate with fellow learners</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features strip -->
+  <div class="features-strip">
+    <div class="features-inner">
+      <div class="feat-box reveal">
+        <div class="feat-icon">🎯</div>
+        <h4>Personalised Learning</h4>
+        <p>Each learner gets a personalised learning path tailored to their pace and goals.</p>
+      </div>
+      <div class="feat-box reveal">
+        <div class="feat-icon">📜</div>
+        <h4>Accredited Certificates</h4>
+        <p>Receive a professional certificate upon successful completion of your course.</p>
+      </div>
+      <div class="feat-box reveal">
+        <div class="feat-icon">🌐</div>
+        <h4>100% Online</h4>
+        <p>Study from anywhere in Zambia or internationally — all you need is internet access.</p>
+      </div>
+      <div class="feat-box reveal">
+        <div class="feat-icon">💰</div>
+        <h4>Affordable Fees</h4>
+        <p>Quality education starting from just K800 — accessible to everyone.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course preview -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-hdr reveal">
+        <div class="section-label">What We Offer</div>
+        <h2 class="section-title">Our Course Categories</h2>
+        <div class="divider"></div>
+        <p class="section-sub">Choose from five professional fields, each with short, advanced, and diploma-level programmes.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;" class="reveal">
+        <div onclick="showPage('courses')" style="cursor:pointer;background:linear-gradient(135deg,#0b2d6e,#1a4494);border-radius:10px;padding:2rem 1rem;text-align:center;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">💻</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">IT & Computing</div>
+        </div>
+        <div onclick="showPage('courses')" style="cursor:pointer;background:linear-gradient(135deg,#065f46,#10b981);border-radius:10px;padding:2rem 1rem;text-align:center;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">📈</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">Sales & Marketing</div>
+        </div>
+        <div onclick="showPage('courses')" style="cursor:pointer;background:linear-gradient(135deg,#7c1d6f,#ec4899);border-radius:10px;padding:2rem 1rem;text-align:center;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">🏥</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">Health & Safety</div>
+        </div>
+        <div onclick="showPage('courses')" style="cursor:pointer;background:linear-gradient(135deg,#92400e,#f59e0b);border-radius:10px;padding:2rem 1rem;text-align:center;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">🏗️</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">Construction & Engineering</div>
+        </div>
+        <div onclick="showPage('courses')" style="cursor:pointer;background:linear-gradient(135deg,#1e1b4b,#6366f1);border-radius:10px;padding:2rem 1rem;text-align:center;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">🌍</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">Language Courses</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-strip">
+    <h2 contenteditable="false">Join Our Online Courses Today</h2>
+    <p contenteditable="false">Transform your future with new skills. Start achieving your goals with Frontier of Knowledge Center.</p>
+    <button class="btn-accent" onclick="showPage('enrol')" style="margin-right:1rem;">Enrol Now</button>
+    <button class="btn-white-outline" onclick="showPage('pricing')">View Pricing</button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:#fff;">Frontier of Knowledge <span style="color:var(--accent)">Center</span></div>
+        <p contenteditable="false">Professional online learning in Zambia. Empowering individuals with the skills to transform their futures and achieve their goals.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Courses</h5>
+        <ul>
+          <li><a href="#" onclick="showPage('courses')">IT & Computing</a></li>
+          <li><a href="#" onclick="showPage('courses')">Sales & Marketing</a></li>
+          <li><a href="#" onclick="showPage('courses')">Health & Safety</a></li>
+          <li><a href="#" onclick="showPage('courses')">Construction & Engineering</a></li>
+          <li><a href="#" onclick="showPage('courses')">Language Courses</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="#" onclick="showPage('pricing')">Pricing</a></li>
+          <li><a href="#" onclick="showPage('how')">How It Works</a></li>
+          <li><a href="#" onclick="showPage('about')">About Us</a></li>
+          <li><a href="#" onclick="showPage('enrol')">Enrol Now</a></li>
+          <li><a href="#" onclick="showPage('contact')">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="https://wa.me/260770900214">📱 +260 770 900 214</a></li>
+          <li><a href="https://wa.me/260778103355">📱 +260 778 103 355</a></li>
+          <li><a href="mailto:bdkabamba@gmail.com">✉ bdkabamba@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Frontier of Knowledge Center. All rights reserved.</p>
+      <p style="color:rgba(255,255,255,0.3);font-size:0.78rem;">Learn · Grow · Succeed</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 2: COURSES                       -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-courses">
+  <section class="section" style="padding-top:5rem;">
+    <div class="section-inner">
+      <div class="section-hdr reveal">
+        <div class="section-label">All Programmes</div>
+        <h2 class="section-title">Our Courses</h2>
+        <div class="divider"></div>
+        <p class="section-sub">Professional courses across five industries. Choose your level — Short Course, Advanced Certificate, or Diploma.</p>
+      </div>
+      <div class="courses-filter">
+        <button class="filter-btn active" onclick="filterCourses('all',this)">All Courses</button>
+        <button class="filter-btn" onclick="filterCourses('it',this)">💻 IT & Computing</button>
+        <button class="filter-btn" onclick="filterCourses('sales',this)">📈 Sales & Marketing</button>
+        <button class="filter-btn" onclick="filterCourses('health',this)">🏥 Health & Safety</button>
+        <button class="filter-btn" onclick="filterCourses('construction',this)">🏗️ Construction & Engineering</button>
+        <button class="filter-btn" onclick="filterCourses('language',this)">🌍 Languages</button>
+      </div>
+      <div class="courses-grid" id="coursesGrid">
+
+        <!-- IT -->
+        <div class="course-card" data-cat="it">
+          <div class="course-thumb it">💻</div>
+          <div class="course-body">
+            <div class="course-cat">IT & Computing</div>
+            <h3 contenteditable="false">Computer Basics & MS Office</h3>
+            <p contenteditable="false">Master essential computer skills, Microsoft Word, Excel, PowerPoint and internet use for the modern workplace.</p>
+            <div class="course-meta">
+              <span>⏱ 1 Month</span><span>📡 Online</span><span>🎓 Short Course</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K800<small>Short Course</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="it">
+          <div class="course-thumb it">🌐</div>
+          <div class="course-body">
+            <div class="course-cat">IT & Computing</div>
+            <h3 contenteditable="false">Web Design & Development</h3>
+            <p contenteditable="false">Learn HTML, CSS, and basic JavaScript to build professional websites and launch your career in tech.</p>
+            <div class="course-meta">
+              <span>⏱ 3 Months</span><span>📡 Online</span><span>🎓 Advanced</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K1,500<small>Advanced Certificate</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="it">
+          <div class="course-thumb it">🖥️</div>
+          <div class="course-body">
+            <div class="course-cat">IT & Computing</div>
+            <h3 contenteditable="false">Diploma in Information Technology</h3>
+            <p contenteditable="false">Comprehensive IT diploma covering networking, databases, programming fundamentals, and systems administration.</p>
+            <div class="course-meta">
+              <span>⏱ 7 Months</span><span>📡 Online</span><span>🎓 Diploma</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K4,000<small>Diploma</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales -->
+        <div class="course-card" data-cat="sales">
+          <div class="course-thumb sales">📈</div>
+          <div class="course-body">
+            <div class="course-cat">Sales & Marketing</div>
+            <h3 contenteditable="false">Introduction to Sales & Customer Service</h3>
+            <p contenteditable="false">Build essential sales skills, customer handling techniques, and communication strategies for business success.</p>
+            <div class="course-meta">
+              <span>⏱ 1 Month</span><span>📡 Online</span><span>🎓 Short Course</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K800<small>Short Course</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="sales">
+          <div class="course-thumb sales">📊</div>
+          <div class="course-body">
+            <div class="course-cat">Sales & Marketing</div>
+            <h3 contenteditable="false">Digital Marketing Certificate</h3>
+            <p contenteditable="false">Master social media marketing, SEO, content creation, and online advertising to grow any business.</p>
+            <div class="course-meta">
+              <span>⏱ 3 Months</span><span>📡 Online</span><span>🎓 Advanced</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K1,500<small>Advanced Certificate</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="sales">
+          <div class="course-thumb sales">🏆</div>
+          <div class="course-body">
+            <div class="course-cat">Sales & Marketing</div>
+            <h3 contenteditable="false">Diploma in Sales & Marketing Management</h3>
+            <p contenteditable="false">Full marketing diploma covering brand strategy, market research, sales management, and business development.</p>
+            <div class="course-meta">
+              <span>⏱ 7 Months</span><span>📡 Online</span><span>🎓 Diploma</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K4,000<small>Diploma</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health -->
+        <div class="course-card" data-cat="health">
+          <div class="course-thumb health">🏥</div>
+          <div class="course-body">
+            <div class="course-cat">Health & Safety</div>
+            <h3 contenteditable="false">Workplace Health & Safety Essentials</h3>
+            <p contenteditable="false">Understand occupational health laws, hazard identification, first aid basics, and safety culture in the workplace.</p>
+            <div class="course-meta">
+              <span>⏱ 1 Month</span><span>📡 Online</span><span>🎓 Short Course</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K800<small>Short Course</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="health">
+          <div class="course-thumb health">🛡️</div>
+          <div class="course-body">
+            <div class="course-cat">Health & Safety</div>
+            <h3 contenteditable="false">Advanced Occupational Health & Safety</h3>
+            <p contenteditable="false">Deep dive into risk assessment, HSE management systems, incident investigation, and regulatory compliance.</p>
+            <div class="course-meta">
+              <span>⏱ 3 Months</span><span>📡 Online</span><span>🎓 Advanced</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K1,500<small>Advanced Certificate</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="health">
+          <div class="course-thumb health">🏨</div>
+          <div class="course-body">
+            <div class="course-cat">Health & Safety</div>
+            <h3 contenteditable="false">Diploma in Environmental Health & Safety</h3>
+            <p contenteditable="false">Comprehensive EHS diploma for professionals in mining, construction, manufacturing, and public health sectors.</p>
+            <div class="course-meta">
+              <span>⏱ 7 Months</span><span>📡 Online</span><span>🎓 Diploma</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K4,000<small>Diploma</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Construction -->
+        <div class="course-card" data-cat="construction">
+          <div class="course-thumb construction">🏗️</div>
+          <div class="course-body">
+            <div class="course-cat">Construction & Engineering</div>
+            <h3 contenteditable="false">Construction Site Safety & Management</h3>
+            <p contenteditable="false">Essential safety regulations, site management practices, and construction law for field professionals.</p>
+            <div class="course-meta">
+              <span>⏱ 1 Month</span><span>📡 Online</span><span>🎓 Short Course</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K800<small>Short Course</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="construction">
+          <div class="course-thumb construction">⚙️</div>
+          <div class="course-body">
+            <div class="course-cat">Construction & Engineering</div>
+            <h3 contenteditable="false">Advanced Engineering Fundamentals</h3>
+            <p contenteditable="false">Structural principles, AutoCAD basics, project planning, and quality control for engineering professionals.</p>
+            <div class="course-meta">
+              <span>⏱ 3 Months</span><span>📡 Online</span><span>🎓 Advanced</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K1,500<small>Advanced Certificate</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="construction">
+          <div class="course-thumb construction">🏢</div>
+          <div class="course-body">
+            <div class="course-cat">Construction & Engineering</div>
+            <h3 contenteditable="false">Diploma in Construction Management</h3>
+            <p contenteditable="false">Full diploma in project management, budgeting, contracts, procurement, and construction technology.</p>
+            <div class="course-meta">
+              <span>⏱ 7 Months</span><span>📡 Online</span><span>🎓 Diploma</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K4,000<small>Diploma</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language -->
+        <div class="course-card" data-cat="language">
+          <div class="course-thumb language">🗣️</div>
+          <div class="course-body">
+            <div class="course-cat">Language Courses</div>
+            <h3 contenteditable="false">English for Beginners</h3>
+            <p contenteditable="false">Build confidence in spoken and written English — ideal for everyday communication and workplace readiness.</p>
+            <div class="course-meta">
+              <span>⏱ 1 Month</span><span>📡 Online</span><span>🎓 Short Course</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K800<small>Short Course</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="language">
+          <div class="course-thumb language">🌐</div>
+          <div class="course-body">
+            <div class="course-cat">Language Courses</div>
+            <h3 contenteditable="false">Business English & Communication</h3>
+            <p contenteditable="false">Professional writing, presentations, negotiations, and business correspondence for career advancement.</p>
+            <div class="course-meta">
+              <span>⏱ 3 Months</span><span>📡 Online</span><span>🎓 Advanced</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K1,500<small>Advanced Certificate</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-card" data-cat="language">
+          <div class="course-thumb language">📚</div>
+          <div class="course-body">
+            <div class="course-cat">Language Courses</div>
+            <h3 contenteditable="false">Diploma in Applied Linguistics & Translation</h3>
+            <p contenteditable="false">Advanced language study covering linguistics, translation, interpretation, and multilingual communication.</p>
+            <div class="course-meta">
+              <span>⏱ 7 Months</span><span>📡 Online</span><span>🎓 Diploma</span>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">K4,000<small>Diploma</small></div>
+              <button class="enrol-btn" onclick="showPage('enrol')">Enrol</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 3: PRICING                       -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-pricing">
+  <section class="section" style="padding-top:5rem;">
+    <div class="section-inner">
+      <div class="section-hdr center reveal">
+        <div class="section-label">Transparent Fees</div>
+        <h2 class="section-title">Simple, Affordable Pricing</h2>
+        <div class="divider center"></div>
+        <p class="section-sub" style="text-align:center;">Three levels of certification to match your goals and schedule. No hidden fees.</p>
+      </div>
+      <div class="pricing-grid reveal">
+        <div class="pricing-card">
+          <div class="pricing-type">Short Course</div>
+          <div class="pricing-price"><sup>K</sup><span contenteditable="false">800</span></div>
+          <div class="pricing-duration" contenteditable="false">Duration: 1 Month</div>
+          <ul class="pricing-features">
+            <li>On-demand video lessons</li>
+            <li>Live interactive sessions</li>
+            <li>Discussion forums access</li>
+            <li>Certificate of completion</li>
+            <li>WhatsApp support</li>
+            <li>Personalised learning page</li>
+          </ul>
+          <button class="pricing-cta" onclick="showPage('enrol')">Enrol in Short Course</button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-type">Advanced Certificate</div>
+          <div class="pricing-price"><sup>K</sup><span contenteditable="false">1,500</span></div>
+          <div class="pricing-duration" contenteditable="false">Duration: 3 Months</div>
+          <ul class="pricing-features">
+            <li>Everything in Short Course</li>
+            <li>Extended curriculum depth</li>
+            <li>Weekly live Q&A sessions</li>
+            <li>Advanced certificate</li>
+            <li>Priority instructor support</li>
+            <li>Career guidance resources</li>
+          </ul>
+          <button class="pricing-cta" onclick="showPage('enrol')">Enrol in Advanced</button>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-type">Diploma</div>
+          <div class="pricing-price"><sup>K</sup><span contenteditable="false">4,000</span></div>
+          <div class="pricing-duration" contenteditable="false">Duration: 7 Months</div>
+          <ul class="pricing-features">
+            <li>Everything in Advanced</li>
+            <li>Full professional diploma</li>
+            <li>Industry project work</li>
+            <li>Mentorship programme</li>
+            <li>Job placement assistance</li>
+            <li>Alumni network access</li>
+          </ul>
+          <button class="pricing-cta" onclick="showPage('enrol')">Enrol in Diploma</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:2.5rem;padding:1.5rem;background:var(--light);border-radius:8px;" class="reveal">
+        <p style="color:var(--slate);font-size:0.9rem;">💬 Have questions about fees or payment plans? <a href="#" onclick="showPage('contact')" style="color:var(--blue);font-weight:600;">Contact us on WhatsApp</a> and we'll help you find the right option.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 4: HOW IT WORKS                  -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-how">
+  <section class="section" style="padding-top:5rem;">
+    <div class="section-inner">
+      <div class="section-hdr reveal">
+        <div class="section-label">Your Learning Journey</div>
+        <h2 class="section-title">How It Works</h2>
+        <div class="divider"></div>
+        <p class="section-sub">Getting started is simple. Follow these steps to begin your learning journey with Frontier of Knowledge Center.</p>
+      </div>
+      <div class="how-grid">
+        <div class="steps reveal">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Choose Your Course</h4>
+              <p>Browse our five course categories and select the programme and level that matches your career goals — Short Course, Advanced Certificate, or Diploma.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Complete Enrolment</h4>
+              <p>Fill in the enrolment form online or contact us on WhatsApp. Pay your course fee and receive your login credentials within 24 hours.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Access Your Personal Learning Page</h4>
+              <p>Log in to your personalised learning dashboard where all your video lessons, resources, and assignments are organised for you.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Learn at Your Own Pace</h4>
+              <p>Watch on-demand video lessons anytime, join live interactive sessions, and participate in discussion forums with your classmates.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Earn Your Certificate</h4>
+              <p>Complete your assessments, finish the course, and receive your official Certificate of Completion — recognised and ready to add to your CV.</p>
+            </div>
+          </div>
+        </div>
+        <div class="how-visual reveal">
+          <h3>What's Included in Every Course</h3>
+          <div class="platform-features">
+            <div class="pf-row">
+              <div class="pf-icon">🎥</div>
+              <div class="pf-text">
+                <h5>On-Demand Video Lessons</h5>
+                <p>Watch pre-recorded lessons anytime — replay as many times as you need</p>
+              </div>
+            </div>
+            <div class="pf-row">
+              <div class="pf-icon">📡</div>
+              <div class="pf-text">
+                <h5>Live Interactive Sessions</h5>
+                <p>Join scheduled live classes and ask questions in real time</p>
+              </div>
+            </div>
+            <div class="pf-row">
+              <div class="pf-icon">🎯</div>
+              <div class="pf-text">
+                <h5>Personalised Learning Page</h5>
+                <p>Your own dashboard with all your courses, progress, and materials</p>
+              </div>
+            </div>
+            <div class="pf-row">
+              <div class="pf-icon">💬</div>
+              <div class="pf-text">
+                <h5>Discussion Forums</h5>
+                <p>Engage with fellow learners, share ideas, and get peer support</p>
+              </div>
+            </div>
+            <div class="pf-row">
+              <div class="pf-icon">🎓</div>
+              <div class="pf-text">
+                <h5>Certificate of Completion</h5>
+                <p>Official certificate issued upon successfully completing your course</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 5: ABOUT                         -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <section class="section" style="padding-top:5rem;">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div class="reveal">
+          <div class="section-label">Who We Are</div>
+          <h2 class="section-title">Frontier of Knowledge Center</h2>
+          <div class="divider"></div>
+          <p style="color:var(--slate);font-size:1rem;line-height:1.8;margin-bottom:1.5rem;" contenteditable="false">
+            Frontier of Knowledge Center is a professional online learning institution dedicated to empowering individuals across Zambia and beyond with practical, career-focused skills.
+          </p>
+          <p style="color:var(--slate);font-size:1rem;line-height:1.8;margin-bottom:2rem;" contenteditable="false">
+            We believe that quality education should be accessible to everyone. That is why we offer affordable, flexible online courses in IT, Sales & Marketing, Health & Safety, Construction & Engineering, and Language programmes — all delivered by experienced professionals.
+          </p>
+          <div class="values">
+            <div class="value-row">
+              <div class="value-icon">🎯</div>
+              <div>
+                <h5>Our Mission</h5>
+                <p contenteditable="false">To transform lives through accessible, high-quality professional education that equips learners with real-world skills.</p>
+              </div>
+            </div>
+            <div class="value-row">
+              <div class="value-icon">🔭</div>
+              <div>
+                <h5>Our Vision</h5>
+                <p contenteditable="false">To be Zambia's leading online learning centre, known for producing skilled, confident, and employable graduates.</p>
+              </div>
+            </div>
+            <div class="value-row">
+              <div class="value-icon">⭐</div>
+              <div>
+                <h5>Our Values</h5>
+                <p contenteditable="false">Excellence, accessibility, integrity, and a genuine commitment to every learner's success.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual reveal">
+          <div class="about-stat">
+            <div class="about-stat-icon">👨‍🎓</div>
+            <div>
+              <div class="about-stat-num" contenteditable="false">500+</div>
+              <div class="about-stat-label">Students Enrolled</div>
+            </div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-icon">📚</div>
+            <div>
+              <div class="about-stat-num" contenteditable="false">15+</div>
+              <div class="about-stat-label">Courses Available</div>
+            </div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-icon">🏆</div>
+            <div>
+              <div class="about-stat-num" contenteditable="false">5</div>
+              <div class="about-stat-label">Subject Categories</div>
+            </div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-icon">🌍</div>
+            <div>
+              <div class="about-stat-num" contenteditable="false">100%</div>
+              <div class="about-stat-label">Online & Flexible</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 6: CONTACT                       -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <section class="section" style="padding-top:5rem;">
+    <div class="section-inner">
+      <div class="section-hdr reveal">
+        <div class="section-label">Get In Touch</div>
+        <h2 class="section-title">Contact Us</h2>
+        <div class="divider"></div>
+        <p class="section-sub">Have a question about a course or need help enrolling? Reach out — we're happy to help.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info reveal">
+          <div class="contact-box">
+            <div class="contact-icon">📱</div>
+            <div>
+              <h4>WhatsApp Us</h4>
+              <p contenteditable="false">+260 770 900 214<br/>+260 778 103 355</p>
+              <a href="https://wa.me/260770900214" class="wa-btn" target="_blank">
+                💬 Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+          <div class="contact-box">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <h4>Email Us</h4>
+              <a href="mailto:bdkabamba@gmail.com" contenteditable="false">bdkabamba@gmail.com</a>
+              <p style="font-size:0.8rem;color:var(--slate);margin-top:0.3rem;">We respond within 24 hours</p>
+            </div>
+          </div>
+          <div class="contact-box">
+            <div class="contact-icon">⏰</div>
+            <div>
+              <h4>Support Hours</h4>
+              <p contenteditable="false">Monday – Friday: 08:00 – 18:00<br/>Saturday: 09:00 – 13:00</p>
+            </div>
+          </div>
+          <div class="contact-box">
+            <div class="contact-icon">🌐</div>
+            <div>
+              <h4>Online Learning</h4>
+              <p contenteditable="false">All our courses are fully online. Accessible from anywhere in Zambia and internationally.</p>
+            </div>
+          </div>
+        </div>
+        <div class="contact-form-wrap reveal">
+          <h3>Send Us a Message</h3>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="Your full name"/>
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp Number</label>
+            <input type="tel" placeholder="+260 ..."/>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="your@email.com"/>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <select>
+              <option>Course Enquiry</option>
+              <option>Enrolment Help</option>
+              <option>Fees & Payment</option>
+              <option>Technical Support</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea placeholder="Type your message here..."></textarea>
+          </div>
+          <button class="form-submit" onclick="submitForm()">Send Message</button>
+          <div class="form-success" id="formSuccess">✅ Thank you! We'll get back to you within 24 hours.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- PAGE 7: ENROL                         -->
+<!-- ══════════════════════════════════════ -->
+<div class="page" id="page-enrol">
+  <section class="section" style="padding-top:5rem;">
+    <div class="enrol-wrap">
+      <div class="enrol-hdr reveal">
+        <div class="section-label" style="text-align:center;">Start Your Journey</div>
+        <h2 class="section-title" style="text-align:center;">Enrol Now</h2>
+        <div class="divider center"></div>
+        <p style="text-align:center;color:var(--slate);font-size:0.95rem;line-height:1.75;">
+          Complete the form below and we will contact you within 24 hours to confirm your enrolment and provide payment details.
+        </p>
+      </div>
+      <div class="enrol-form-card reveal">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input type="text" placeholder="First name" id="ef-first"/>
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input type="text" placeholder="Last name" id="ef-last"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp / Phone Number *</label>
+          <input type="tel" placeholder="+260 ..." id="ef-phone"/>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com" id="ef-email"/>
+        </div>
+        <div class="form-group">
+          <label>Course Category *</label>
+          <select id="ef-cat">
+            <option value="">— Select a category —</option>
+            <option>IT & Computing</option>
+            <option>Sales & Marketing</option>
+            <option>Health & Safety</option>
+            <option>Construction & Engineering</option>
+            <option>Language Courses</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Programme Level *</label>
+          <select id="ef-level">
+            <option value="">— Select a level —</option>
+            <option>Short Course — K800 (1 Month)</option>
+            <option>Advanced Certificate — K1,500 (3 Months)</option>
+            <option>Diploma — K4,000 (7 Months)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>How did you hear about us?</label>
+          <select>
+            <option>WhatsApp</option>
+            <option>Social Media</option>
+            <option>Friend / Referral</option>
+            <option>Internet Search</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Additional Message (Optional)</label>
+          <textarea placeholder="Any questions or special requests..."></textarea>
+        </div>
+        <button class="form-submit" onclick="submitEnrol()">Submit Enrolment Application</button>
+        <div class="form-success" id="enrolSuccess">
+          🎉 Thank you for applying! We will contact you on WhatsApp within 24 hours to confirm your enrolment and share payment details.
+        </div>
+        <p class="enrol-terms">By submitting this form you agree to be contacted by Frontier of Knowledge Center regarding your enrolment. We respect your privacy and will never share your information.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ JAVASCRIPT ══ -->
+<script>
+// ── Page Navigation ──
+function showPage(id, linkEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  triggerReveals();
+}
+
+// ── Mobile menu ──
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ── Course filter ──
+function filterCourses(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.course-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+// ── Scroll reveal ──
+function triggerReveals() {
+  setTimeout(() => {
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => { r.classList.remove('visible'); observer.observe(r); });
+  }, 50);
+}
+triggerReveals();
+
+// ── Forms ──
+function submitForm() {
+  document.getElementById('formSuccess').style.display = 'block';
+  setTimeout(() => document.getElementById('formSuccess').style.display = 'none', 5000);
+}
+function submitEnrol() {
+  const first = document.getElementById('ef-first').value;
+  const phone = document.getElementById('ef-phone').value;
+  const cat   = document.getElementById('ef-cat').value;
+  const level = document.getElementById('ef-level').value;
+  if (!first || !phone || !cat || !level) {
+    alert('Please fill in all required fields marked with *');
+    return;
+  }
+  document.getElementById('enrolSuccess').style.display = 'block';
+  // Auto-open WhatsApp with pre-filled message
+  const msg = `Hello Frontier of Knowledge Center! I would like to enrol.\n\nName: ${first} ${document.getElementById('ef-last').value}\nPhone: ${phone}\nCourse: ${cat}\nLevel: ${level}`;
+  setTimeout(() => {
+    window.open('https://wa.me/260770900214?text=' + encodeURIComponent(msg), '_blank');
+  }, 1000);
+}
+
+// ── ADMIN / EDIT MODE ──
+const ADMIN_PASSWORD = 'frontier2026'; // Change this password
+
+function checkAdmin() {
+  const pw = document.getElementById('adminPassword').value;
+  if (pw === ADMIN_PASSWORD) {
+    document.getElementById('adminOverlay').classList.remove('show');
+    enterEditMode();
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminError').style.display = 'none';
+  } else {
+    document.getElementById('adminError').style.display = 'block';
+  }
+}
+document.getElementById('adminPassword').addEventListener('keypress', e => {
+  if (e.key === 'Enter') checkAdmin();
+});
+
+function enterEditMode() {
+  document.body.classList.add('edit-mode');
+  document.getElementById('editBar').classList.add('active');
+  // Make all contenteditable elements actually editable
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.setAttribute('contenteditable', 'true');
+  });
+  alert('✏️ Edit Mode ON!\n\nClick on any text on the page to edit it directly.\nWhen done, click "Save Changes".');
+}
+
+function exitEditMode() {
+  document.body.classList.remove('edit-mode');
+  document.getElementById('editBar').classList.remove('active');
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.setAttribute('contenteditable', 'false');
+  });
+}
+
+function saveChanges() {
+  // Save all editable content to localStorage
+  const data = {};
+  document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+    el.dataset.editId = el.dataset.editId || 'edit_' + i;
+    data[el.dataset.editId] = el.innerHTML;
+  });
+  localStorage.setItem('fkc_edits', JSON.stringify(data));
+  // Visual feedback
+  const btn = document.querySelector('.edit-btn.success');
+  btn.textContent = '✅ Saved!';
+  setTimeout(() => btn.textContent = '💾 Save Changes', 2000);
+}
+
+// Load saved edits on page load
+function loadSavedEdits() {
+  const saved = localStorage.getItem('fkc_edits');
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+    el.dataset.editId = el.dataset.editId || 'edit_' + i;
+    if (data[el.dataset.editId]) el.innerHTML = data[el.dataset.editId];
+  });
+}
+loadSavedEdits();
+</script>
+</body>
+</html>
